@@ -2,7 +2,8 @@ package com.crio.xnews;
 
 import java.io.IOException;
 import java.util.List;
- import java.util.Collections;
+import java.util.ArrayList;
+import java.util.Collections;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -15,6 +16,7 @@ public class NewsParser {
 
     public static List<NewsArticle> parse(String json) throws IOException {
 
-        return Collections.emptyList();
+        NewsApiResponse newsApiResponse=objectMapper.readValue(json,NewsApiResponse.class);
+        return newsApiResponse.getArticles();
     }
 }

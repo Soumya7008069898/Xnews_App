@@ -1,5 +1,9 @@
 package com.crio.xnews;
 
+import okhttp3.HttpUrl;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 import java.io.IOException;
 import java.util.List;
 import java.util.Collections;
@@ -7,7 +11,7 @@ import java.util.Collections;
 public class NewsApiClient {
 
     private static final String API_URL = "https://newsapi.org/v2/everything";
-    private static final String API_KEY = "<_YOUR_API_KEY_>";
+    private static final String API_KEY = "cb3a0ddaf10a48e985af9b053ab64ca0";
 
 // TODO: CRIO_TASK_MODULE_PROJECT
 // Utilize the Okhttp3 library to send a request to the News API, including the provided query, language, and sortBy parameters.
@@ -17,8 +21,22 @@ public class NewsApiClient {
 // If there is an error during the API request or response parsing, IOException is thrown.
 
     public List<NewsArticle> fetchNewsArticles(String query, String language, String sortBy) throws IOException {
-
-        return Collections.emptyList();
+        
+        OkHttpClient client = new OkHttpClient();
+        String url=buildUrl(query, language, sortBy);
+        Request request=new Request.Builder().url(url).build();
+        try(Response response=client.newCall(request).execute()){
+            if (!response.isSuccessful()){ 
+                throw new IOException("Unexpected code " + response);
+            } 
+            String jsonResponse = response.body().string();
+            return NewsParser.parse(jsonResponse);
+        }catch(Exception e){
+            //System.out.println(query+" "+language+" "+sortBy);
+            //System.out.println("request"+request);
+           // System.out.println("///// "+NewsParser.parse(jsonResponse));
+            throw new IOException("Error in API request or response parsing", e);
+        }
     }
 
 // TODO: CRIO_TASK_MODULE_PROJECT
@@ -30,6 +48,22 @@ public class NewsApiClient {
 
     private String buildUrl(String query, String language, String sortBy) {
 
-      return "";
+        if(query==null || query.isEmpty()){
+            throw new IllegalArgumentException("Query parameter must not be empty");
+        }
+
+        // Build the URL using OkHttp's HttpUrl.Builder
+        HttpUrl.Builder urlBuilder = HttpUrl.parse(API_URL).newBuilder()
+                .addQueryParameter("q", query)          // Mandatory parameter
+                .addQueryParameter("apiKey", API_KEY);  // Required API key
+
+        if(language!=null && !language.isEmpty()){
+            urlBuilder.addQueryParameter("language",language);
+        }
+        if(sortBy!=null && !sortBy.isEmpty()){
+            urlBuilder.addQueryParameter("sortBy",sortBy);
+        }
+     
+        return urlBuilder.build().toString();
     }
 }
